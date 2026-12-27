@@ -56,7 +56,9 @@ export function RoomView({ code }: { code: string }) {
           {!started && <ShareCode code={data.code} />}
         </div>
 
-        {data.me && started && data.assignment && <AssignmentTag assignment={data.assignment} />}
+        {data.me && started && data.assignment && (
+          <AssignmentTag assignment={data.assignment} budget={data.budget} />
+        )}
 
         {data.me && !started && <LobbyPanel state={data} onChange={() => mutate()} />}
 

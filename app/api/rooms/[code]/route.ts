@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
-import { jsonError, loadRoomSession } from '@/lib/session'
+import { jsonError, loadRoomSession, readJson } from '@/lib/session'
 import { MAX_PARTICIPANTS, MIN_PARTICIPANTS } from '@/lib/store'
 import type { RoomState } from '@/lib/types'
+import { MAX_BUDGET, normalizeBudget } from '@/lib/validation'
 
 export async function GET(_req: Request, { params }: { params: Promise<{ code: string }> }) {
   const session = await loadRoomSession((await params).code)
@@ -16,6 +17,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ code: s
     status: room.status,
     minParticipants: MIN_PARTICIPANTS,
     maxParticipants: MAX_PARTICIPANTS,
+    budget: room.budget,
     participants: room.participants.map((p) => ({
       id: p.id,
       name: p.name,
@@ -26,4 +28,20 @@ export async function GET(_req: Request, { params }: { params: Promise<{ code: s
     assignment: receiver ? { name: receiver.name, wishlistUrl: receiver.wishlistUrl } : null,
   }
   return NextResponse.json(state, { headers: { 'Cache-Control': 'no-store' } })
+}
+
+export async function PATCH(req: Request, { params }: { params: Promise<{ code: string }> }) {
+  const session = await loadRoomSession((await params).code)
+  if (!session) return jsonError('Esta sala no existe.', 404)
+  const { room, me } = session
+  if (!me || me.id !== room.creatorId) return jsonError('Solo el anfitrión puede cambiar el presupuesto.', 403)
+  if (room.status !== 'open') return jsonError('El sorteo ya ha comenzado.', 409)
+
+  const body = await readJson(req)
+  const budget = normalizeBudget(body?.budget)
+  if (budget === undefined) {
+    return jsonError(`El presupuesto debe estar entre 1 y ${MAX_BUDGET} €, o quedar vacío.`, 400)
+  }
+  room.budget = budget
+  return NextResponse.json({ ok: true, budget })
 }

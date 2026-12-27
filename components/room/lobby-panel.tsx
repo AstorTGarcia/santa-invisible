@@ -1,10 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { Loader2, Shuffle } from 'lucide-react'
+import { Loader2, Shuffle, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { request } from '@/lib/api-client'
-import type { RoomState } from '@/lib/types'
+import { formatBudget, type RoomState } from '@/lib/types'
+import { BudgetForm } from './budget-form'
 
 export function LobbyPanel({ state, onChange }: { state: RoomState; onChange: () => void }) {
   const [pending, setPending] = useState(false)
@@ -39,6 +40,14 @@ export function LobbyPanel({ state, onChange }: { state: RoomState; onChange: ()
           Ya estás dentro. Cuando el anfitrión inicie el sorteo, aquí aparecerá a quién te toca
           regalar. No hace falta recargar la página.
         </p>
+        {state.budget !== null && (
+          <p className="flex items-center gap-2 rounded-xl bg-secondary px-4 py-3 text-sm">
+            <Wallet className="size-4 text-gold" aria-hidden="true" />
+            <span>
+              Presupuesto orientativo: <strong className="font-semibold">{formatBudget(state.budget)}</strong>
+            </span>
+          </p>
+        )}
         <Button
           variant="ghost"
           className="w-fit text-muted-foreground"
@@ -69,6 +78,9 @@ export function LobbyPanel({ state, onChange }: { state: RoomState; onChange: ()
             ? `Faltan ${missing} ${missing === 1 ? 'persona' : 'personas'} para poder sortear (mínimo ${state.minParticipants}).`
             : `Hay ${count} participantes. Cuando estéis todos, comienza el sorteo. Después ya no podrá entrar nadie más.`}
         </p>
+      </div>
+      <div className="border-t border-primary-foreground/20 pt-5">
+        <BudgetForm code={state.code} budget={state.budget} onSaved={onChange} />
       </div>
       <Button
         size="lg"

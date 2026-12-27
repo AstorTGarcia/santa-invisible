@@ -6,7 +6,10 @@ import { SiteHeader } from '@/components/site-header'
 const steps = [
   { title: 'Crea la sala', text: 'Pon tu nombre y tu wishlist. Recibirás un código de 6 letras.' },
   { title: 'Comparte el código', text: 'Tus amigos entran con su nombre y su wishlist de Steam.' },
-  { title: 'Sortea', text: 'Cuando estéis todos, pulsa comenzar. A cada uno le toca alguien distinto.' },
+  {
+    title: 'Pon presupuesto y sortea',
+    text: 'Indica cuánto gastar aproximadamente y pulsa comenzar. A cada uno le toca alguien distinto.',
+  },
 ]
 
 export default function HomePage() {
@@ -16,7 +19,7 @@ export default function HomePage() {
       <main className="mx-auto grid max-w-6xl gap-12 px-5 pt-8 pb-20 md:grid-cols-[1.1fr_1fr] md:gap-16 md:pt-16">
         <section className="flex flex-col gap-10">
           <div className="flex flex-col gap-5">
-            <p className="inline-flex w-fit items-center gap-2 rounded-full bg-secondary px-3 py-1 text-sm font-medium text-primary">
+            <p className="inline-flex w-fit items-center gap-2 rounded-full bg-gold px-3 py-1 text-sm font-semibold text-gold-foreground">
               <Gift className="size-4" aria-hidden="true" />
               Amigo invisible para gamers
             </p>
@@ -24,8 +27,9 @@ export default function HomePage() {
               Regala juegos que de verdad quieren.
             </h1>
             <p className="max-w-lg text-lg leading-relaxed text-pretty text-muted-foreground">
-              Monta una sala de Santa invisible, que cada uno deje su wishlist de Steam y deja que el
-              sorteo decida. Nadie se toca a sí mismo y nadie se repite.
+              Monta una sala de Santa invisible, que cada uno deje su wishlist de Steam y fija un
+              presupuesto orientativo. El sorteo decide el resto: nadie se toca a sí mismo y nadie
+              se repite.
             </p>
           </div>
 

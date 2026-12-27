@@ -15,6 +15,7 @@ export type Room = {
   creatorId: string
   participants: Participant[]
   assignments: Record<string, string>
+  budget: number | null
 }
 
 export const MAX_PARTICIPANTS = 50
@@ -56,6 +57,7 @@ export function createRoom(name: string, wishlistUrl: string) {
     creatorId: creator.id,
     participants: [creator],
     assignments: {},
+    budget: null,
   }
   rooms.set(room.code, room)
   return { room, participant: creator }

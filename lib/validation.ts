@@ -49,6 +49,16 @@ export function normalizeWishlist(input: unknown) {
   return null
 }
 
+export const MAX_BUDGET = 10000
+
+/** Empty means "no budget", otherwise a positive amount in euros, rounded to cents. */
+export function normalizeBudget(input: unknown) {
+  if (input === null || input === undefined || input === '') return null
+  const value = typeof input === 'number' ? input : Number(input)
+  if (!Number.isFinite(value) || value <= 0 || value > MAX_BUDGET) return undefined
+  return Math.round(value * 100) / 100
+}
+
 export const ROOM_CODE = /^[A-Z0-9]{6}$/
 
 export function roomCookieName(code: string) {

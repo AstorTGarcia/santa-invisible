@@ -1,12 +1,13 @@
 'use client'
 
 import { useState } from 'react'
-import { ExternalLink, Eye, EyeOff } from 'lucide-react'
+import { ExternalLink, Eye, EyeOff, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { formatBudget } from '@/lib/types'
 
-type Props = { assignment: { name: string; wishlistUrl: string } }
+type Props = { assignment: { name: string; wishlistUrl: string }; budget: number | null }
 
-export function AssignmentTag({ assignment }: Props) {
+export function AssignmentTag({ assignment, budget }: Props) {
   const [revealed, setRevealed] = useState(false)
 
   return (
@@ -30,6 +31,12 @@ export function AssignmentTag({ assignment }: Props) {
               <p className="font-serif text-5xl leading-none font-bold break-words text-primary md:text-6xl">
                 {assignment.name}
               </p>
+              {budget !== null && (
+                <p className="flex w-fit items-center gap-2 rounded-full bg-gold px-3 py-1 text-sm font-semibold whitespace-nowrap text-gold-foreground">
+                  <Wallet className="size-4" aria-hidden="true" />
+                  Gasta aprox. {formatBudget(budget)}
+                </p>
+              )}
               <div className="flex flex-wrap gap-3">
                 <Button
                   size="lg"

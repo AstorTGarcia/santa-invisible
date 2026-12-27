@@ -7,6 +7,8 @@
 @theme inline {
   --font-sans: var(--font-geist), 'Geist Fallback', system-ui, sans-serif;
   --font-serif: var(--font-bricolage), system-ui, sans-serif;
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -33,26 +35,28 @@
 }
 
 :root {
-  color-scheme: light;
-  /* Pine & ribbon: pale frost paper, deep pine ink, ribbon red */
-  --background: oklch(0.97 0.008 165);
-  --foreground: oklch(0.24 0.035 165);
-  --card: oklch(0.995 0.003 165);
-  --card-foreground: oklch(0.24 0.035 165);
-  --popover: oklch(0.995 0.003 165);
-  --popover-foreground: oklch(0.24 0.035 165);
-  --primary: oklch(0.4 0.075 165);
-  --primary-foreground: oklch(0.97 0.008 165);
-  --secondary: oklch(0.92 0.015 165);
-  --secondary-foreground: oklch(0.24 0.035 165);
-  --muted: oklch(0.92 0.015 165);
-  --muted-foreground: oklch(0.45 0.03 165);
-  --accent: oklch(0.56 0.19 25);
+  color-scheme: dark;
+  /* Steam night: library navy, steam blue, ribbon red and tree gold */
+  --background: oklch(0.17 0.02 260);
+  --foreground: oklch(0.92 0.01 250);
+  --card: oklch(0.22 0.02 260);
+  --card-foreground: oklch(0.92 0.01 250);
+  --popover: oklch(0.22 0.02 260);
+  --popover-foreground: oklch(0.92 0.01 250);
+  --primary: oklch(0.58 0.15 250);
+  --primary-foreground: oklch(0.99 0.005 250);
+  --secondary: oklch(0.28 0.02 260);
+  --secondary-foreground: oklch(0.92 0.01 250);
+  --muted: oklch(0.27 0.02 260);
+  --muted-foreground: oklch(0.72 0.015 252);
+  --accent: oklch(0.55 0.19 25);
   --accent-foreground: oklch(0.99 0.005 25);
-  --destructive: oklch(0.56 0.19 25);
-  --border: oklch(0.87 0.02 165);
-  --input: oklch(0.85 0.02 165);
-  --ring: oklch(0.4 0.075 165);
+  --gold: oklch(0.83 0.14 85);
+  --gold-foreground: oklch(0.24 0.05 85);
+  --destructive: oklch(0.58 0.2 25);
+  --border: oklch(0.33 0.02 260);
+  --input: oklch(0.33 0.02 260);
+  --ring: oklch(0.58 0.15 250);
   --radius: 0.75rem;
 }
 
