@@ -2,9 +2,10 @@
 
 import Link from 'next/link'
 import useSWR from 'swr'
-import { Loader2 } from 'lucide-react'
+import { ChevronRight, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ParticipantForm } from '@/components/participant-form'
+import { SteamPanel } from '@/components/steam-panel'
 import { fetcher, request } from '@/lib/api-client'
 import type { RoomState } from '@/lib/types'
 import { AssignmentTag } from './assignment-tag'
@@ -20,7 +21,7 @@ export function RoomView({ code }: { code: string }) {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 py-20 text-muted-foreground" role="status">
+      <div className="flex items-center gap-2 py-20 text-mist" role="status">
         <Loader2 className="size-5 animate-spin" aria-hidden="true" />
         Cargando sala…
       </div>
@@ -30,8 +31,11 @@ export function RoomView({ code }: { code: string }) {
   if (error || !data) {
     return (
       <div className="flex max-w-md flex-col items-start gap-4 py-16">
-        <h1 className="font-serif text-3xl font-bold">No encontramos la sala {code}</h1>
-        <p className="leading-relaxed text-muted-foreground">
+        <p className="text-xs font-bold tracking-[0.14em] text-citrus uppercase">Sala no encontrada</p>
+        <h1 className="font-display text-4xl leading-none font-bold text-heading uppercase">
+          No encontramos la sala {code}
+        </h1>
+        <p className="leading-relaxed text-mist">
           Revisa el código o pide al anfitrión que te vuelva a pasar el enlace.
         </p>
         <Button render={<Link href="/" />} nativeButton={false}>
@@ -44,48 +48,67 @@ export function RoomView({ code }: { code: string }) {
   const started = data.status === 'started'
 
   return (
-    <div className="grid gap-10 md:grid-cols-[1.2fr_1fr] md:gap-14">
-      <div className="flex flex-col gap-8">
-        <div className="flex flex-col gap-4">
-          <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-            {started ? 'Sorteo realizado' : 'Sala abierta'}
-          </p>
-          <h1 className="font-serif text-4xl leading-tight font-bold text-balance md:text-5xl">
-            {data.me ? `Hola, ${data.me.name}` : 'Te han invitado a un Santa invisible'}
-          </h1>
-          {!started && <ShareCode code={data.code} />}
+    <div className="flex flex-col gap-6 md:gap-8">
+      <nav
+        aria-label="Migas de pan"
+        className="flex flex-wrap items-center gap-1.5 text-xs font-semibold tracking-wide text-mist uppercase"
+      >
+        <Link href="/" className="text-steam hover:text-azure">
+          Inicio
+        </Link>
+        <ChevronRight className="size-3.5" aria-hidden="true" />
+        <span>Santa Invisible</span>
+        <ChevronRight className="size-3.5" aria-hidden="true" />
+        <span className="text-foreground">Sala {data.code}</span>
+      </nav>
+
+      <div className="grid items-start gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-3">
+            <p className="flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-citrus uppercase">
+              <span className="inline-block size-2 rounded-full bg-citrus" aria-hidden="true" />
+              {started ? 'Sorteo realizado' : 'Sala abierta'}
+            </p>
+            <h1 className="font-display text-4xl leading-[0.95] font-bold text-heading uppercase text-balance md:text-5xl">
+              {data.me ? `Hola, ${data.me.name}` : 'Te han invitado a un Santa invisible'}
+            </h1>
+            {!started && <ShareCode code={data.code} />}
+          </div>
+
+          {data.me && started && data.assignment && (
+            <AssignmentTag assignment={data.assignment} budget={data.budget} />
+          )}
+
+          {data.me && !started && <LobbyPanel state={data} onChange={() => mutate()} />}
+
+          {!data.me && !started && (
+            <SteamPanel title="Únete a la sala">
+              <p className="text-sm leading-relaxed text-mist">
+                Añade tu nombre, tu wishlist de Steam y tus gustos. El anfitrión verá tu ficha antes
+                de sortear.
+              </p>
+              <ParticipantForm
+                submitLabel="Entrar a la sala"
+                onSubmit={async (values) => {
+                  await request(`${key}/join`, { method: 'POST', body: JSON.stringify(values) })
+                  await mutate()
+                }}
+              />
+            </SteamPanel>
+          )}
+
+          {!data.me && started && (
+            <div className="steam-panel rounded-sm p-5 md:p-6">
+              <p className="leading-relaxed text-mist">
+                El sorteo de esta sala ya se ha hecho, así que no es posible unirse. Si deberías
+                estar dentro, entra desde el mismo navegador con el que te uniste.
+              </p>
+            </div>
+          )}
         </div>
 
-        {data.me && started && data.assignment && (
-          <AssignmentTag assignment={data.assignment} budget={data.budget} />
-        )}
-
-        {data.me && !started && <LobbyPanel state={data} onChange={() => mutate()} />}
-
-        {!data.me && !started && (
-          <section aria-labelledby="join-title" className="flex flex-col gap-6 rounded-2xl border bg-card p-6 shadow-sm md:p-8">
-            <h2 id="join-title" className="font-serif text-2xl font-bold">
-              Únete a la sala
-            </h2>
-            <ParticipantForm
-              submitLabel="Entrar a la sala"
-              onSubmit={async (values) => {
-                await request(`${key}/join`, { method: 'POST', body: JSON.stringify(values) })
-                await mutate()
-              }}
-            />
-          </section>
-        )}
-
-        {!data.me && started && (
-          <p className="rounded-2xl border bg-card p-6 leading-relaxed text-muted-foreground">
-            El sorteo de esta sala ya se ha hecho, así que no es posible unirse. Si deberías estar
-            dentro, entra desde el mismo navegador con el que te uniste.
-          </p>
-        )}
+        <ParticipantList state={data} onChange={() => mutate()} />
       </div>
-
-      <ParticipantList state={data} onChange={() => mutate()} />
     </div>
   )
 }

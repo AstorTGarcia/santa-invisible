@@ -6,10 +6,7 @@ export function CategoryChips({ ids, className }: { ids: CategoryId[]; className
   return (
     <ul className={cn('flex flex-wrap gap-1.5', className)}>
       {ids.map((id) => (
-        <li
-          key={id}
-          className="rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs leading-5 text-secondary-foreground"
-        >
+        <li key={id} className="rounded-sm bg-azure/15 px-2 py-0.5 text-xs leading-5 text-azure">
           {categoryLabel(id)}
         </li>
       ))}

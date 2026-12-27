@@ -75,17 +75,19 @@ export function CategoryPicker({ value, onChange }: Props) {
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="text-sm font-medium">Tus gustos en Steam</legend>
+      <legend className="text-xs font-bold tracking-[0.08em] text-mist uppercase">
+        Tus gustos en Steam
+      </legend>
       <div className="flex items-start justify-between gap-3">
-        <p id={hintId} className="text-sm leading-relaxed text-muted-foreground">
+        <p id={hintId} className="text-sm leading-relaxed text-mist">
           Marca hasta {MAX_CATEGORIES} categorías que te gusten. El resto de la sala las verá para
           acertar con tu regalo.
         </p>
-        <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-xs leading-none font-medium text-secondary-foreground tabular-nums">
+        <span className="shrink-0 rounded-sm border border-border bg-well px-2 py-1 text-xs leading-none font-bold text-azure tabular-nums">
           {value.length}/{MAX_CATEGORIES}
         </span>
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-describedby={hintId}>
+      <div className="flex flex-wrap gap-1.5" role="group" aria-describedby={hintId}>
         {CATEGORIES.map((category) => {
           const checked = value.includes(category.id)
           const Icon = ICONS[category.id]
@@ -98,7 +100,7 @@ export function CategoryPicker({ value, onChange }: Props) {
                 disabled={!checked && atMax}
                 onChange={() => toggle(category.id)}
               />
-              <span className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-sm leading-none text-foreground transition-colors hover:border-primary/70 hover:bg-secondary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-disabled:cursor-not-allowed peer-disabled:opacity-40">
+              <span className="flex items-center gap-1.5 rounded-sm border border-transparent bg-steel/55 px-2.5 py-1.5 text-[13px] leading-none font-medium text-foreground transition-colors hover:bg-steel hover:text-heading peer-checked:border-steam/70 peer-checked:bg-steam/20 peer-checked:text-azure peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background peer-disabled:cursor-not-allowed peer-disabled:opacity-40">
                 <Icon className="size-3.5 shrink-0" aria-hidden="true" />
                 {category.label}
               </span>

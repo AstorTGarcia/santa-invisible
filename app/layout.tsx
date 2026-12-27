@@ -1,13 +1,21 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Bricolage_Grotesque, Geist } from 'next/font/google'
+import { Barlow, Barlow_Semi_Condensed } from 'next/font/google'
 import './globals.css'
 
-const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })
-const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage' })
+const barlow = Barlow({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-barlow',
+})
+const barlowDisplay = Barlow_Semi_Condensed({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-barlow-cond',
+})
 
 export const metadata: Metadata = {
-  title: 'Santa Invisible Steam — Sorteo de regalos con wishlist',
+  title: 'Santa Invisible · Amigo invisible para gamers de Steam',
   description:
     'Crea una sala de amigo invisible, comparte el código, que cada uno añada su wishlist de Steam y sortea quién regala a quién.',
   generator: 'v0.app',
@@ -22,7 +30,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#171a21',
+  themeColor: '#171d25',
 }
 
 export default function RootLayout({
@@ -31,7 +39,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es" className={`${geist.variable} ${bricolage.variable} bg-background`}>
+    <html lang="es" className={`${barlow.variable} ${barlowDisplay.variable} bg-background`}>
       <body className="antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}

@@ -52,7 +52,7 @@ export function ParticipantForm({ submitLabel, onSubmit, note }: Props) {
           maxLength={32}
           autoComplete="nickname"
           placeholder="Ej. Lucía"
-          className="h-11 bg-card"
+          className="h-11"
         />
       </div>
       <div className="flex flex-col gap-2">
@@ -65,9 +65,9 @@ export function ParticipantForm({ submitLabel, onSubmit, note }: Props) {
           inputMode="url"
           placeholder="store.steampowered.com/wishlist/id/tu-usuario"
           aria-describedby={`${id}-wishlist-hint`}
-          className="h-11 bg-card"
+          className="h-11"
         />
-        <p id={`${id}-wishlist-hint`} className="text-sm leading-relaxed text-muted-foreground">
+        <p id={`${id}-wishlist-hint`} className="text-sm leading-relaxed text-mist">
           Vale el enlace de tu wishlist, de tu perfil de Steam o tu SteamID64. Asegúrate de que tu
           wishlist sea pública.
         </p>
@@ -80,15 +80,20 @@ export function ParticipantForm({ submitLabel, onSubmit, note }: Props) {
         }}
       />
       {error && (
-        <p role="alert" className="text-sm font-medium text-accent">
+        <p role="alert" className="text-sm font-semibold text-destructive">
           {error}
         </p>
       )}
-      <Button type="submit" size="lg" disabled={pending} className="h-11">
+      <Button
+        type="submit"
+        size="lg"
+        disabled={pending}
+        className="h-11 font-display text-base font-bold tracking-wide uppercase"
+      >
         {pending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
         {submitLabel}
       </Button>
-      {note && <p className="text-sm leading-relaxed text-muted-foreground">{note}</p>}
+      {note && <p className="text-sm leading-relaxed text-mist">{note}</p>}
     </form>
   )
 }

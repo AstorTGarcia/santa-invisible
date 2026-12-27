@@ -2,6 +2,7 @@
 
 import { ExternalLink, X } from 'lucide-react'
 import { CategoryChips } from '@/components/category-chips'
+import { SteamPanel } from '@/components/steam-panel'
 import { Button } from '@/components/ui/button'
 import { request } from '@/lib/api-client'
 import type { RoomState } from '@/lib/types'
@@ -19,46 +20,48 @@ export function ParticipantList({ state, onChange }: { state: RoomState; onChang
   }
 
   return (
-    <section aria-labelledby="participants-title" className="flex flex-col gap-4">
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 id="participants-title" className="font-serif text-xl font-bold">
-          Participantes
-        </h2>
-        <span className="text-sm text-muted-foreground">
-          {state.participants.length} / {state.maxParticipants}
-        </span>
-      </div>
-      <ul className="flex flex-col divide-y rounded-2xl border bg-card">
+    <SteamPanel
+      title="Participantes"
+      meta={`${state.participants.length} / ${state.maxParticipants}`}
+      bodyClassName="gap-0 p-0 md:p-0"
+    >
+      <ul className="divide-y divide-border/60">
         {state.participants.map((p) => {
           const isMe = p.id === state.me?.id
           return (
-            <li key={p.id} className="flex items-center gap-3 px-4 py-3">
+            <li key={p.id} className="flex items-start gap-3 px-5 py-3.5">
               <span
                 aria-hidden="true"
-                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary font-serif font-bold text-primary"
+                className="flex size-10 shrink-0 items-center justify-center rounded-sm border border-azure/30 bg-linear-to-br from-steel to-abyss font-display text-lg font-bold text-azure"
               >
                 {p.name.charAt(0).toUpperCase()}
               </span>
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="flex flex-wrap items-center gap-2 font-medium">
-                  <span className="truncate">{p.name}</span>
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="truncate text-sm font-semibold text-heading">{p.name}</span>
                   {p.isCreator && (
-                    <span className="rounded-full bg-accent px-2 py-0.5 text-xs text-accent-foreground">Anfitrión</span>
+                    <span className="rounded-sm bg-citrus px-1.5 py-0.5 text-[10px] leading-none font-bold tracking-wide text-citrus-foreground uppercase">
+                      Anfitrión
+                    </span>
                   )}
-                  {isMe && <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-primary">Tú</span>}
+                  {isMe && (
+                    <span className="rounded-sm bg-steam/20 px-1.5 py-0.5 text-[10px] leading-none font-bold tracking-wide text-azure uppercase">
+                      Tú
+                    </span>
+                  )}
                 </span>
                 <a
                   href={p.wishlistUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+                  className="inline-flex w-fit items-center gap-1 text-sm text-steam hover:text-azure"
                 >
                   Ver wishlist
                   <ExternalLink className="size-3" aria-hidden="true" />
                   <span className="sr-only">de {p.name} en Steam (se abre en una pestaña nueva)</span>
                 </a>
                 {p.categories?.length > 0 && (
-                  <CategoryChips ids={p.categories} className="mt-2" />
+                  <CategoryChips ids={p.categories} className="mt-1" />
                 )}
               </div>
               {canRemove && !p.isCreator && (
@@ -67,6 +70,7 @@ export function ParticipantList({ state, onChange }: { state: RoomState; onChang
                   size="icon"
                   onClick={() => remove(p.id, p.name)}
                   aria-label={`Quitar a ${p.name}`}
+                  className="-mr-2 shrink-0"
                 >
                   <X className="size-4" aria-hidden="true" />
                 </Button>
@@ -75,6 +79,6 @@ export function ParticipantList({ state, onChange }: { state: RoomState; onChang
           )
         })}
       </ul>
-    </section>
+    </SteamPanel>
   )
 }
