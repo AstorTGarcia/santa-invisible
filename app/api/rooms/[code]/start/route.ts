@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { jsonError, loadRoomSession } from '@/lib/session'
-import { MIN_PARTICIPANTS, startDraw } from '@/lib/store'
+import { startDraw } from '@/lib/store'
 
 export async function POST(_req: Request, { params }: { params: Promise<{ code: string }> }) {
   const session = await loadRoomSession((await params).code)
@@ -8,11 +8,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ code: 
   const { room, me } = session
 
   if (!me || me.id !== room.creatorId) return jsonError('Solo el creador puede comenzar el sorteo.', 403)
-  if (room.status !== 'open') return jsonError('El sorteo ya ha comenzado.', 409)
-  if (room.participants.length < MIN_PARTICIPANTS) {
-    return jsonError(`Hacen falta al menos ${MIN_PARTICIPANTS} participantes.`, 400)
-  }
 
-  startDraw(room)
+  const result = await startDraw(room.code)
+  if (!result.ok) return jsonError(result.error, result.status)
   return NextResponse.json({ ok: true })
 }

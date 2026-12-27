@@ -15,6 +15,7 @@ export async function DELETE(
   const isSelf = me?.id === id
   if (!me || (!isCreator && !isSelf)) return jsonError('No tienes permiso para hacer esto.', 403)
 
-  if (!removeParticipant(room, id)) return jsonError('No se puede quitar a este participante.', 400)
+  const removed = await removeParticipant(room.code, id)
+  if (!removed) return jsonError('No se puede quitar a este participante.', 400)
   return NextResponse.json({ ok: true })
 }

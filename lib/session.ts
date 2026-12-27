@@ -20,7 +20,7 @@ export function setSessionCookie(res: NextResponse, code: string, token: string)
 export async function loadRoomSession(rawCode: string) {
   const code = rawCode.toUpperCase()
   if (!ROOM_CODE.test(code)) return null
-  const room = getRoom(code)
+  const room = await getRoom(code)
   if (!room) return null
   const jar = await cookies()
   const me = findByToken(room, jar.get(roomCookieName(code))?.value)

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { jsonError, loadRoomSession, readJson } from '@/lib/session'
-import { MAX_PARTICIPANTS, MIN_PARTICIPANTS } from '@/lib/store'
+import { MAX_PARTICIPANTS, MIN_PARTICIPANTS, setBudget } from '@/lib/store'
 import type { RoomState } from '@/lib/types'
 import { MAX_BUDGET, normalizeBudget } from '@/lib/validation'
 
@@ -9,8 +9,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ code: s
   if (!session) return jsonError('Esta sala no existe.', 404)
   const { room, me } = session
 
-  const receiverId = me ? room.assignments[me.id] : undefined
-  const receiver = receiverId ? room.participants.find((p) => p.id === receiverId) : undefined
+  const receiver = me?.receiverId
+    ? room.participants.find((p) => p.id === me.receiverId)
+    : undefined
 
   const state: RoomState = {
     code: room.code,
@@ -42,6 +43,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ code: 
   if (budget === undefined) {
     return jsonError(`El presupuesto debe estar entre 1 y ${MAX_BUDGET} €, o quedar vacío.`, 400)
   }
-  room.budget = budget
+  const saved = await setBudget(room.code, budget)
+  if (!saved) return jsonError('El sorteo ya ha comenzado.', 409)
   return NextResponse.json({ ok: true, budget })
 }

@@ -14,7 +14,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
   const wishlistUrl = normalizeWishlist(body?.wishlist)
   if (!wishlistUrl) return jsonError('Pon un enlace válido a tu wishlist o perfil de Steam.', 400)
 
-  const result = joinRoom(session.room, name, wishlistUrl)
+  const result = await joinRoom(session.room.code, name, wishlistUrl)
   if (!result.ok) return jsonError(result.error, result.status)
 
   const res = NextResponse.json({ ok: true }, { status: 201 })

@@ -10,8 +10,8 @@ export async function POST(req: Request) {
   const wishlistUrl = normalizeWishlist(body?.wishlist)
   if (!wishlistUrl) return jsonError('Pon un enlace válido a tu wishlist o perfil de Steam.', 400)
 
-  const { room, participant } = createRoom(name, wishlistUrl)
-  const res = NextResponse.json({ code: room.code }, { status: 201 })
-  setSessionCookie(res, room.code, participant.token)
+  const { code, participant } = await createRoom(name, wishlistUrl)
+  const res = NextResponse.json({ code }, { status: 201 })
+  setSessionCookie(res, code, participant.token)
   return res
 }
