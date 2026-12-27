@@ -1,7 +1,12 @@
 {
-  "name": "my-project",
+  "name": "santa-invisible",
   "version": "0.1.0",
   "private": true,
+  "description": "Amigo invisible para gamers: wishlists de Steam, gustos por categorías y sorteo limpio.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AstorTGarcia/santa-invisible.git"
+  },
   "packageManager": "pnpm@12.3.4",
   "scripts": {
     "dev": "next dev",
