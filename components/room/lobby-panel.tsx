@@ -78,6 +78,9 @@ export function LobbyPanel({ state, onChange }: { state: RoomState; onChange: ()
             ? `Faltan ${missing} ${missing === 1 ? 'persona' : 'personas'} para poder sortear (mínimo ${state.minParticipants}).`
             : `Hay ${count} participantes. Cuando estéis todos, comienza el sorteo. Después ya no podrá entrar nadie más.`}
         </p>
+        <p className="text-sm leading-relaxed text-primary-foreground/85">
+          Si a los 30 minutos de crearla hay menos de 2 personas, la sala se borra sola.
+        </p>
       </div>
       <div className="border-t border-primary-foreground/20 pt-5">
         <BudgetForm code={state.code} budget={state.budget} onSaved={onChange} />

@@ -20,19 +20,34 @@ export type Room = {
 
 export const MAX_PARTICIPANTS = 50
 export const MIN_PARTICIPANTS = 3
+export const STALE_LOBBY_MS = 1000 * 60 * 30
+export const STALE_LOBBY_MIN_PEOPLE = 2
 const ROOM_TTL_MS = 1000 * 60 * 60 * 24 * 30
+const CLEANUP_INTERVAL_MS = 1000 * 30
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
 // In-memory storage: survives hot reloads in dev, but not server restarts or
 // multiple serverless instances. Swap this module for a database in production.
-const globalStore = globalThis as unknown as { __secretSantaRooms?: Map<string, Room> }
+const globalStore = globalThis as unknown as {
+  __secretSantaRooms?: Map<string, Room>
+  __secretSantaCleanup?: ReturnType<typeof setInterval>
+}
 const rooms = (globalStore.__secretSantaRooms ??= new Map<string, Room>())
 
-function purgeExpired() {
-  const now = Date.now()
+export function purgeExpired(now = Date.now()) {
   for (const [code, room] of rooms) {
-    if (now - room.createdAt > ROOM_TTL_MS) rooms.delete(code)
+    const age = now - room.createdAt
+    const abandonedLobby =
+      room.status === 'open' &&
+      age > STALE_LOBBY_MS &&
+      room.participants.length < STALE_LOBBY_MIN_PEOPLE
+    if (abandonedLobby || age > ROOM_TTL_MS) rooms.delete(code)
   }
+}
+
+if (!globalStore.__secretSantaCleanup) {
+  globalStore.__secretSantaCleanup = setInterval(() => purgeExpired(), CLEANUP_INTERVAL_MS)
+  globalStore.__secretSantaCleanup.unref?.()
 }
 
 function generateCode() {
@@ -64,6 +79,7 @@ export function createRoom(name: string, wishlistUrl: string) {
 }
 
 export function getRoom(code: string) {
+  purgeExpired()
   return rooms.get(code.toUpperCase()) ?? null
 }
 
