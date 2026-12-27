@@ -23,6 +23,7 @@ export type Room = {
 
 export const MAX_PARTICIPANTS = 50
 export const MIN_PARTICIPANTS = 3
+export const MAX_ROOMS_PER_IP = 3
 export const STALE_LOBBY_MS = 1000 * 60 * 30
 export const STALE_LOBBY_MIN_PEOPLE = 2
 const ROOM_TTL_MS = 1000 * 60 * 60 * 24 * 30
@@ -113,15 +114,38 @@ async function loadRoom(code: string): Promise<Room | null> {
   }
 }
 
-export async function createRoom(name: string, wishlistUrl: string) {
-  await purgeIfDue()
+export type CreateRoomResult =
+  | { ok: true; code: string; participant: Participant }
+  | { ok: false; error: string; status: number }
+
+export async function createRoom(
+  name: string,
+  wishlistUrl: string,
+  ipHash: string,
+): Promise<CreateRoomResult> {
+  await purgeExpired()
   const participant = newParticipant(name, wishlistUrl)
 
   for (let attempt = 0; attempt < 6; attempt++) {
     const code = generateCode()
     try {
-      await db.transaction(async (tx) => {
-        await tx.insert(rooms).values({ code, creatorId: participant.id })
+      const result = await db.transaction(async (tx): Promise<CreateRoomResult> => {
+        // Serializes creations from the same connection so two simultaneous
+        // requests cannot both slip under the limit.
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${ipHash}))`)
+        const [row] = await tx
+          .select({ total: sql<number>`count(*)::int` })
+          .from(rooms)
+          .where(eq(rooms.creatorIpHash, ipHash))
+        if ((row?.total ?? 0) >= MAX_ROOMS_PER_IP) {
+          return {
+            ok: false,
+            error: `Desde esta conexión ya hay ${MAX_ROOMS_PER_IP} salas creadas. Podrás crear otra en cuanto alguna se borre.`,
+            status: 429,
+          }
+        }
+
+        await tx.insert(rooms).values({ code, creatorId: participant.id, creatorIpHash: ipHash })
         await tx.insert(participants).values({
           id: participant.id,
           roomCode: code,
@@ -129,8 +153,10 @@ export async function createRoom(name: string, wishlistUrl: string) {
           name: participant.name,
           wishlistUrl: participant.wishlistUrl,
         })
+        return { ok: true as const, code, participant }
       })
-      return { code, participant }
+      if (!result.ok) return result
+      return result
     } catch (err) {
       // A repeated code collides on rooms_pkey; try another one.
       if (!isUniqueViolation(err) || attempt === 5) throw err

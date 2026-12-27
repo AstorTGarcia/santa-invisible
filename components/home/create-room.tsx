@@ -10,6 +10,7 @@ export function CreateRoom() {
   return (
     <ParticipantForm
       submitLabel="Crear sala"
+      note="Máximo 3 salas creadas por conexión. Cuando alguna se borre podrás crear otra."
       onSubmit={async (values) => {
         const { code } = await request<{ code: string }>('/api/rooms', {
           method: 'POST',

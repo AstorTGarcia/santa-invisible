@@ -9,9 +9,10 @@ import { Label } from '@/components/ui/label'
 type Props = {
   submitLabel: string
   onSubmit: (values: { name: string; wishlist: string }) => Promise<void>
+  note?: string
 }
 
-export function ParticipantForm({ submitLabel, onSubmit }: Props) {
+export function ParticipantForm({ submitLabel, onSubmit, note }: Props) {
   const id = useId()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -72,6 +73,7 @@ export function ParticipantForm({ submitLabel, onSubmit }: Props) {
         {pending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
         {submitLabel}
       </Button>
+      {note && <p className="text-sm leading-relaxed text-muted-foreground">{note}</p>}
     </form>
   )
 }

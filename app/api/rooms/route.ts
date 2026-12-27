@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { getClientIp, hashIp } from '@/lib/ip'
 import { jsonError, readJson, setSessionCookie } from '@/lib/session'
 import { createRoom } from '@/lib/store'
 import { normalizeName, normalizeWishlist } from '@/lib/validation'
@@ -10,8 +11,10 @@ export async function POST(req: Request) {
   const wishlistUrl = normalizeWishlist(body?.wishlist)
   if (!wishlistUrl) return jsonError('Pon un enlace válido a tu wishlist o perfil de Steam.', 400)
 
-  const { code, participant } = await createRoom(name, wishlistUrl)
-  const res = NextResponse.json({ code }, { status: 201 })
-  setSessionCookie(res, code, participant.token)
+  const result = await createRoom(name, wishlistUrl, hashIp(getClientIp(req.headers)))
+  if (!result.ok) return jsonError(result.error, result.status)
+
+  const res = NextResponse.json({ code: result.code }, { status: 201 })
+  setSessionCookie(res, result.code, result.participant.token)
   return res
 }

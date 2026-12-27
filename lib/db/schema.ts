@@ -5,6 +5,7 @@ export const rooms = pgTable('rooms', {
   status: text('status').$type<'open' | 'started'>().notNull().default('open'),
   creatorId: uuid('creator_id').notNull(),
   budget: doublePrecision('budget'),
+  creatorIpHash: text('creator_ip_hash'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
