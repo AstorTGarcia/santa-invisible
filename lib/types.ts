@@ -1,7 +1,10 @@
+import type { CategoryId } from './steam-categories'
+
 export type PublicParticipant = {
   id: string
   name: string
   wishlistUrl: string
+  categories: CategoryId[]
   isCreator: boolean
 }
 
@@ -20,5 +23,5 @@ export type RoomState = {
   budget: number | null
   participants: PublicParticipant[]
   me: { id: string; name: string; isCreator: boolean } | null
-  assignment: { name: string; wishlistUrl: string } | null
+  assignment: { name: string; wishlistUrl: string; categories: CategoryId[] } | null
 }

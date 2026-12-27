@@ -2,10 +2,15 @@
 
 import { useState } from 'react'
 import { ExternalLink, Eye, EyeOff, Wallet } from 'lucide-react'
+import { CategoryChips } from '@/components/category-chips'
 import { Button } from '@/components/ui/button'
+import type { CategoryId } from '@/lib/steam-categories'
 import { formatBudget } from '@/lib/types'
 
-type Props = { assignment: { name: string; wishlistUrl: string }; budget: number | null }
+type Props = {
+  assignment: { name: string; wishlistUrl: string; categories: CategoryId[] }
+  budget: number | null
+}
 
 export function AssignmentTag({ assignment, budget }: Props) {
   const [revealed, setRevealed] = useState(false)
@@ -36,6 +41,14 @@ export function AssignmentTag({ assignment, budget }: Props) {
                   <Wallet className="size-4" aria-hidden="true" />
                   Gasta aprox. {formatBudget(budget)}
                 </p>
+              )}
+              {assignment.categories?.length > 0 && (
+                <div className="flex flex-col gap-2">
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    Le gustan estas categorías de Steam:
+                  </p>
+                  <CategoryChips ids={assignment.categories} />
+                </div>
               )}
               <div className="flex flex-wrap gap-3">
                 <Button

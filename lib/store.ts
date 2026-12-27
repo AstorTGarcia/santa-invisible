@@ -2,12 +2,14 @@ import { randomInt, randomUUID } from 'node:crypto'
 import { and, eq, inArray, lt, or, sql } from 'drizzle-orm'
 import { db } from './db'
 import { participants, rooms } from './db/schema'
+import type { CategoryId } from './steam-categories'
 
 export type Participant = {
   id: string
   token: string
   name: string
   wishlistUrl: string
+  categories: CategoryId[]
   joinedAt: Date
   receiverId: string | null
 }
@@ -78,12 +80,13 @@ function generateCode() {
   return Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join('')
 }
 
-function newParticipant(name: string, wishlistUrl: string): Participant {
+function newParticipant(name: string, wishlistUrl: string, categories: CategoryId[]): Participant {
   return {
     id: randomUUID(),
     token: randomUUID(),
     name,
     wishlistUrl,
+    categories,
     joinedAt: new Date(),
     receiverId: null,
   }
@@ -108,6 +111,7 @@ async function loadRoom(code: string): Promise<Room | null> {
       token: p.token,
       name: p.name,
       wishlistUrl: p.wishlistUrl,
+      categories: p.categories as CategoryId[],
       joinedAt: p.joinedAt,
       receiverId: p.receiverId,
     })),
@@ -121,10 +125,11 @@ export type CreateRoomResult =
 export async function createRoom(
   name: string,
   wishlistUrl: string,
+  categories: CategoryId[],
   ipHash: string,
 ): Promise<CreateRoomResult> {
   await purgeExpired()
-  const participant = newParticipant(name, wishlistUrl)
+  const participant = newParticipant(name, wishlistUrl, categories)
 
   for (let attempt = 0; attempt < 6; attempt++) {
     const code = generateCode()
@@ -152,6 +157,7 @@ export async function createRoom(
           token: participant.token,
           name: participant.name,
           wishlistUrl: participant.wishlistUrl,
+          categories: participant.categories,
         })
         return { ok: true as const, code, participant }
       })
@@ -179,8 +185,13 @@ export type JoinResult =
   | { ok: true; participant: Participant }
   | { ok: false; error: string; status: number }
 
-export async function joinRoom(code: string, name: string, wishlistUrl: string): Promise<JoinResult> {
-  const participant = newParticipant(name, wishlistUrl)
+export async function joinRoom(
+  code: string,
+  name: string,
+  wishlistUrl: string,
+  categories: CategoryId[],
+): Promise<JoinResult> {
+  const participant = newParticipant(name, wishlistUrl, categories)
 
   return db.transaction(async (tx) => {
     const [room] = await tx.select().from(rooms).where(eq(rooms.code, code)).for('update')
@@ -207,6 +218,7 @@ export async function joinRoom(code: string, name: string, wishlistUrl: string):
         token: participant.token,
         name: participant.name,
         wishlistUrl: participant.wishlistUrl,
+        categories: participant.categories,
       })
       .onConflictDoNothing()
       .returning({ id: participants.id })

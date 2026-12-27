@@ -4,8 +4,14 @@ import { JoinByCode } from '@/components/home/join-by-code'
 import { SiteHeader } from '@/components/site-header'
 
 const steps = [
-  { title: 'Crea la sala', text: 'Pon tu nombre y tu wishlist. Recibirás un código de 6 letras.' },
-  { title: 'Comparte el código', text: 'Tus amigos entran con su nombre y su wishlist de Steam.' },
+  {
+    title: 'Crea la sala',
+    text: 'Pon tu nombre, tu wishlist y tus gustos de Steam. Recibirás un código de 6 letras.',
+  },
+  {
+    title: 'Comparte el código',
+    text: 'Tus amigos entran con su nombre, su wishlist y sus categorías favoritas de Steam.',
+  },
   {
     title: 'Pon presupuesto y sortea',
     text: 'Indica cuánto gastar aproximadamente y pulsa comenzar. A cada uno le toca alguien distinto.',
@@ -27,9 +33,9 @@ export default function HomePage() {
               Regala juegos que de verdad quieren.
             </h1>
             <p className="max-w-lg text-lg leading-relaxed text-pretty text-muted-foreground">
-              Monta una sala de Santa invisible, que cada uno deje su wishlist de Steam y fija un
-              presupuesto orientativo. El sorteo decide el resto: nadie se toca a sí mismo y nadie
-              se repite.
+              Monta una sala de Santa invisible, que cada uno deje su wishlist de Steam y marque
+              sus gustos de juegos, y fija un presupuesto orientativo. El sorteo decide el resto:
+              nadie se toca a sí mismo y nadie se repite.
             </p>
           </div>
 

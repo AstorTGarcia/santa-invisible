@@ -1,6 +1,7 @@
 'use client'
 
 import { ExternalLink, X } from 'lucide-react'
+import { CategoryChips } from '@/components/category-chips'
 import { Button } from '@/components/ui/button'
 import { request } from '@/lib/api-client'
 import type { RoomState } from '@/lib/types'
@@ -56,6 +57,9 @@ export function ParticipantList({ state, onChange }: { state: RoomState; onChang
                   <ExternalLink className="size-3" aria-hidden="true" />
                   <span className="sr-only">de {p.name} en Steam (se abre en una pestaña nueva)</span>
                 </a>
+                {p.categories?.length > 0 && (
+                  <CategoryChips ids={p.categories} className="mt-2" />
+                )}
               </div>
               {canRemove && !p.isCreator && (
                 <Button

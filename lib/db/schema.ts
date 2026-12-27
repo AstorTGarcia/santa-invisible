@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import { doublePrecision, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
 
 export const rooms = pgTable('rooms', {
@@ -15,6 +16,10 @@ export const participants = pgTable('participants', {
   token: text('token').notNull().unique(),
   name: text('name').notNull(),
   wishlistUrl: text('wishlist_url').notNull(),
+  categories: text('categories')
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
   joinedAt: timestamp('joined_at', { withTimezone: true }).notNull().defaultNow(),
   receiverId: uuid('receiver_id'),
 })

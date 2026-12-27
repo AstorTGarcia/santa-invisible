@@ -23,10 +23,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ code: s
       id: p.id,
       name: p.name,
       wishlistUrl: p.wishlistUrl,
+      categories: p.categories,
       isCreator: p.id === room.creatorId,
     })),
     me: me ? { id: me.id, name: me.name, isCreator: me.id === room.creatorId } : null,
-    assignment: receiver ? { name: receiver.name, wishlistUrl: receiver.wishlistUrl } : null,
+    assignment: receiver
+      ? { name: receiver.name, wishlistUrl: receiver.wishlistUrl, categories: receiver.categories }
+      : null,
   }
   return NextResponse.json(state, { headers: { 'Cache-Control': 'no-store' } })
 }

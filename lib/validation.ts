@@ -1,3 +1,11 @@
+import {
+  CATEGORIES,
+  CATEGORY_IDS,
+  MAX_CATEGORIES,
+  MIN_CATEGORIES,
+  type CategoryId,
+} from './steam-categories'
+
 const STEAM_ID64 = /^7656\d{13}$/
 const VANITY = /^[A-Za-z0-9_-]{2,32}$/
 
@@ -57,6 +65,21 @@ export function normalizeBudget(input: unknown) {
   const value = typeof input === 'number' ? input : Number(input)
   if (!Number.isFinite(value) || value <= 0 || value > MAX_BUDGET) return undefined
   return Math.round(value * 100) / 100
+}
+
+/**
+ * Accepts only known catalog ids, deduped and returned in catalog order.
+ * Returns null when the payload is not a valid selection.
+ */
+export function normalizeCategories(input: unknown): CategoryId[] | null {
+  if (!Array.isArray(input) || input.length > MAX_CATEGORIES) return null
+  const selected = new Set<string>()
+  for (const item of input) {
+    if (typeof item !== 'string' || !CATEGORY_IDS.has(item)) return null
+    selected.add(item)
+  }
+  if (selected.size < MIN_CATEGORIES) return null
+  return CATEGORIES.filter((category) => selected.has(category.id)).map((category) => category.id)
 }
 
 export const ROOM_CODE = /^[A-Z0-9]{6}$/
